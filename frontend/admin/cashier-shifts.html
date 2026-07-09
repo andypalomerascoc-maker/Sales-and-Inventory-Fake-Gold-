@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashier Shifts - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="styles/users.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-green': {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                                Cashier Shifts
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Track and manage cashier shift activities and performance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Shifts Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Shifts</p>
+                                <p id="total-shifts-count" class="text-3xl font-bold text-gray-900 mt-2">0</p>
+                                <p class="text-sm text-gray-500 mt-1">All recorded shifts</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-clock text-emerald-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Shifts Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Active Shifts</p>
+                                <p id="active-shifts-count" class="text-3xl font-bold text-green-600 mt-2">0</p>
+                                <p class="text-sm text-green-500 mt-1">Currently ongoing</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-user-clock text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Closed Shifts Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Closed Shifts</p>
+                                <p id="closed-shifts-count" class="text-3xl font-bold text-gray-600 mt-2">0</p>
+                                <p class="text-sm text-gray-500 mt-1">Completed shifts</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-check-circle text-gray-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Sales Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Sales</p>
+                                <p id="total-sales-amount" class="text-3xl font-bold text-emerald-600 mt-2">₱0.00</p>
+                                <p class="text-sm text-emerald-500 mt-1">All shifts combined</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-money-bill-wave text-emerald-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter & Action Bar -->
+                <div class="glass-card rounded-2xl p-6 mb-8 modern-shadow">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                        <!-- Left Side - Actions -->
+                        <div class="flex items-center gap-4 flex-wrap">
+                            <button id="export-shifts" class="modern-btn bg-gradient-to-br from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-download text-lg"></i>
+                                <span class="font-medium">Export</span>
+                            </button>
+                            
+                            <!-- Filters -->
+                            <select id="filter-status" class="modern-search px-4 py-3 rounded-xl focus:outline-none">
+                                <option value="">All Status</option>
+                                <option value="active">Active Only</option>
+                                <option value="closed">Closed Only</option>
+                            </select>
+                            
+                            <input id="filter-date-from" type="date" class="modern-search px-4 py-3 rounded-xl focus:outline-none">
+                            <input id="filter-date-to" type="date" class="modern-search px-4 py-3 rounded-xl focus:outline-none">
+                        </div>
+                        
+                        <!-- Right Side - Search -->
+                        <div class="relative w-full lg:w-auto">
+                            <input id="search-shifts" type="text" placeholder="Search shifts, cashier, location..." class="modern-search pl-12 pr-6 py-3 rounded-xl w-full lg:w-96 focus:outline-none">
+                            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shifts Table -->
+                <div class="glass-card rounded-2xl modern-shadow">
+                    <div class="relative overflow-x-auto overflow-y-hidden">
+                        <table id="shifts-table" class="w-full">
+                            <thead class="bg-gradient-to-r from-emerald-50 to-teal-50">
+                                <tr>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Shift Info</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Location & Counter</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Duration</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Sales</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shifts-table-body" class="divide-y divide-gray-100">
+                                <!-- Table content will be dynamically generated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Container -->
+                    <div id="pagination" class="p-4">
+                        <!-- Pagination will be dynamically generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="../js/auth.js" data-protect="admin"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/shifts/mainShift.js"></script>
+</body>
+</html>

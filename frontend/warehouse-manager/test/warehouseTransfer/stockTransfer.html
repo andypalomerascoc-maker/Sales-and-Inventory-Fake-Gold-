@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Transfer Management - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/inventory.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-green': {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="gradient-bg min-h-screen ">
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                                <i class="fas fa-exchange-alt text-emerald-500 mr-3"></i>Stock Transfer Management
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Manage warehouse to warehouse stock transfers</p>
+                        </div>
+                        <!-- Role indicator (will be populated by JS) -->
+                        <div id="role-indicator" class="hidden">
+                            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-sm font-medium rounded-full">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                <span id="role-text">Loading...</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workflow Info Banner -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-400 p-6 mb-8 rounded-r-xl">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-info-circle text-blue-400 text-xl"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-lg font-medium text-blue-900">Transfer Workflow</h3>
+                            <div class="mt-2 text-sm text-blue-700">
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-3">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-medium">1. REQUEST</span>
+                                        <span class="text-xs">Destination creates request</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium">2. APPROVE</span>
+                                        <span class="text-xs">Source approves/cancels</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs font-medium">3. DISPATCH</span>
+                                        <span class="text-xs">Source sends items</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">4. RECEIVE</span>
+                                        <span class="text-xs">Destination receives</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards with Transfer Count Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Incoming Transfers Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Incoming</p>
+                                <p id="incoming-count" class="text-3xl font-bold text-blue-600 mt-2">0</p>
+                                <p class="text-sm text-blue-500 mt-1">To this warehouse</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-arrow-down text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Outgoing Transfers Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Outgoing</p>
+                                <p id="outgoing-count" class="text-3xl font-bold text-purple-600 mt-2">0</p>
+                                <p class="text-sm text-purple-500 mt-1">From this warehouse</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-arrow-up text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Transfers Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total</p>
+                                <p id="total-transfers" class="text-3xl font-bold text-gray-900 mt-2">0</p>
+                                <p class="text-sm text-gray-500 mt-1">Current view</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-exchange-alt text-emerald-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Transfers Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Pending</p>
+                                <p id="pending-transfers" class="text-3xl font-bold text-yellow-600 mt-2">0</p>
+                                <p class="text-sm text-yellow-500 mt-1">Awaiting approval</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In Transit Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">In Transit</p>
+                                <p id="in-transit-transfers" class="text-3xl font-bold text-purple-600 mt-2">0</p>
+                                <p class="text-sm text-purple-500 mt-1">Being delivered</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-truck text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Completed Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Completed</p>
+                                <p id="completed-transfers" class="text-3xl font-bold text-green-600 mt-2">0</p>
+                                <p class="text-sm text-green-500 mt-1">Successfully completed</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Bar -->
+                <div class="glass-card rounded-2xl p-6 mb-8">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                        <div class="flex items-center gap-4">
+                            <a href="transferForm.html" id="isSubWarehouse" class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-xl hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-plus text-lg"></i>
+                                <span class="font-medium">Request Transfer</span>
+                            </a>
+                            <button id="refresh-transfers" class="bg-gradient-to-br from-gray-500 to-gray-600 text-white px-6 py-3 rounded-xl hover:from-gray-600 hover:to-gray-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-refresh text-lg"></i>
+                                <span class="font-medium">Refresh</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                            <div class="relative w-full sm:w-64">
+                                <input type="text" id="search-transfers" placeholder="Search transfers..." class="pl-12 pr-6 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-300 w-full">
+                                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            <select id="status-filter" class="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-300">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="in_transit">In Transit</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transfer Table -->
+                <div class="glass-card rounded-2xl">
+                    <!-- Mobile responsive table container -->
+                    <div class="relative overflow-x-auto overflow-y-hidden shadow-md sm:rounded-lg">
+                        <table id="transfers-table" class="w-full">
+                            <thead class="bg-gradient-to-r from-emerald-50 to-teal-50">
+                                <tr>
+                                    <th class="px-3 sm:px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Direction</th>
+                                    <th class="px-3 sm:px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Location</th>
+                                    <th class="px-3 sm:px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Items</th>
+                                    <th class="hidden sm:table-cell px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Dates</th>
+                                    <th class="px-3 sm:px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                                    <th class="hidden md:table-cell px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Created By</th>
+                                    <th class="px-3 sm:px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <!-- Table content will be dynamically generated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Container -->
+                    <div id="pagination-container">
+                        <!-- Pagination will be dynamically generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/auth.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/transfers/mainTransfers.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sales Inventory System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'gradient': 'gradient 15s ease infinite',
+                        'spin-slow': 'spin 2s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '33%': { transform: 'translateY(-20px) rotate(1deg)' },
+                            '66%': { transform: 'translateY(-10px) rotate(-1deg)' },
+                        },
+                        gradient: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        }
+                    },
+                    backgroundSize: {
+                        '400': '400% 400%',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 bg-400 animate-gradient flex items-center justify-center p-4">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-white z-50 flex items-center justify-center transition-opacity duration-300">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+            <p class="text-gray-600 text-lg">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Decorative background elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-emerald-200/30 to-teal-200/30 rounded-full animate-float"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-teal-200/30 to-emerald-200/30 rounded-full animate-float" style="animation-delay: -3s;"></div>
+        <div class="absolute top-1/2 left-1/4 w-40 h-40 bg-gradient-to-r from-teal-200/20 to-cyan-200/20 rounded-full animate-float" style="animation-delay: -1.5s;"></div>
+    </div>
+
+    <!-- Login Container -->
+    <div class="w-full max-w-md z-10">
+        <!-- Logo and Title -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full mb-6 shadow-2xl shadow-emerald-500/25">
+                <i class="fas fa-store text-white text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-2">
+                FAKE GOLD
+            </h1>
+            <p class="text-white/80 text-sm backdrop-blur-sm bg-white/10 rounded-full px-4 py-2 inline-block border border-white/20">
+                Sign in to your account
+            </p>
+        </div>
+
+        <!-- Login Form Container -->
+        <div class="bg-white/90 backdrop-blur-xl rounded-2xl p-8 shadow-2xl shadow-black/10 border border-white/20 hover:bg-white/95 hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-500/20 transition-all duration-300">
+            <!-- Messages will be inserted here dynamically -->
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-6">
+                <!-- Email Field -->
+                <div class="group">
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-envelope text-emerald-600 mr-2"></i>
+                        Email Address
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        autocomplete="email"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-emerald-500/20 focus:border-emerald-500 focus:-translate-y-0.5 focus:shadow-lg focus:shadow-emerald-500/10 transition-all duration-200 bg-white/80 backdrop-blur-sm group-hover:bg-white"
+                        placeholder="Enter your email"
+                    >
+                </div>
+
+                <!-- Password Field -->
+                <div class="group">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock text-emerald-600 mr-2"></i>
+                        Password
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            autocomplete="current-password"
+                            class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-emerald-500/20 focus:border-emerald-500 focus:-translate-y-0.5 focus:shadow-lg focus:shadow-emerald-500/10 transition-all duration-200 bg-white/80 backdrop-blur-sm group-hover:bg-white"
+                            placeholder="Enter your password"
+                        >
+                        <button 
+                            type="button" 
+                            id="togglePassword"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-emerald-600 hover:scale-110 transition-all duration-200"
+                        >
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me and Forgot Password -->
+                <!-- <div class="flex items-center justify-between">
+                    <label class="flex items-center group cursor-pointer">
+                        <input type="checkbox" class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 focus:ring-2 transition-all duration-200">
+                        <span class="ml-2 text-sm text-gray-600 group-hover:text-emerald-600 transition-colors duration-200">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-emerald-600 hover:text-emerald-700 hover:underline transition-all duration-200 font-medium">
+                        Forgot password?
+                    </a>
+                </div> -->
+
+                <!-- Login Button -->
+                <button 
+                    type="submit" 
+                    id="loginBtn"
+                    class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white py-3 px-6 rounded-lg font-medium shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:shadow-xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-lg transition-all duration-300 active:scale-95"
+                >
+                    <span id="loginText" class="flex items-center justify-center">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Sign In
+                    </span>
+                    <span id="loginSpinner" class="hidden flex items-center justify-center">
+                        <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                        Signing in...
+                    </span>
+                </button>
+            </form>
+
+            <!-- Additional Info -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <div class="text-center">
+                    <p class="text-xs text-gray-500 mb-2">
+                        <i class="fas fa-shield-alt text-emerald-600 mr-1"></i>
+                        Secure login protected by encryption
+                    </p>
+                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-400">
+                        <span class="flex items-center">
+                            <div class="w-2 h-2 bg-emerald-400 rounded-full mr-1 animate-pulse"></div>
+                            System Online
+                        </span>
+                        <span>|</span>
+                        <span>v2.1.0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8">
+            <p class="text-white/60 text-sm backdrop-blur-sm bg-white/10 rounded-full px-4 py-2 inline-block border border-white/20">
+                © 2025 Sales Inventory System. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <!-- Load the modular login system -->
+    <script type="module" src="../js/auth.js" data-protect="login"></script>
+    <script type="module" src="./js/mainLogin.js"></script>
+</body>
+</html>

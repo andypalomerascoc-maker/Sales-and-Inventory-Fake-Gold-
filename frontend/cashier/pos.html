@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Point of Sale - POS System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-800 min-h-screen font-mono">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+            <p class="text-gray-700 text-lg font-semibold">Processing Sale...</p>
+        </div>
+    </div>
+
+      <div id="header-container"></div>
+
+    <!-- Main Layout -->
+    <div class="flex min-h-screen">
+        <!-- Left Panel - Product Search & Cart -->
+        <div class="flex-1 bg-gray-700 p-4 overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-8 h-8 bg-green-600 rounded flex items-center justify-center">
+                        <i class="fas fa-barcode text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white text-xl font-bold">CODE</h1>
+                        <p class="text-gray-300 text-sm">Point of Sale</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-gray-300 text-sm">Retail</div>
+                    <div class="text-green-400 text-2xl font-bold" id="total-display">0.00</div>
+                </div>
+            </div>
+
+            <!-- Product Search -->
+            <div class="mb-4">
+                <div class="product-multi-select-container relative">
+                    <div class="multi-select-input bg-gray-600 border-2 border-gray-500 rounded px-3 py-2 cursor-pointer min-h-12 flex items-center justify-between focus-within:border-green-500">
+                        <div class="selected-products flex-1">
+                            <span class="placeholder-text text-gray-400">Search products by name or barcode...</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-400 dropdown-arrow transition-transform"></i>
+                    </div>
+                    
+                    <div class="multi-select-dropdown absolute left-0 bg-gray-600 border border-gray-500 rounded shadow-xl z-50 mt-1 w-full hidden max-h-80 overflow-hidden">
+                        <div class="p-3 border-b border-gray-500">
+                            <input type="text" class="product-search w-full px-3 py-2 bg-gray-700 border border-gray-500 rounded text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Search products...">
+                        </div>
+                        <div class="products-list max-h-60 overflow-y-auto">
+                            <!-- Products will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Table -->
+            <div class="bg-gray-600 rounded overflow-hidden flex-1 flex flex-col">
+                <!-- Table Header -->
+                <div class="bg-gray-700 px-4 py-3">
+                    <div class="grid grid-cols-12 gap-4 text-gray-300 text-sm font-semibold">
+                        <div class="col-span-2">Barcode</div>
+                        <div class="col-span-4">Description</div>
+                        <div class="col-span-2 text-right">Price</div>
+                        <div class="col-span-2 text-center">Quantity</div>
+                        <!-- <div class="col-span-1 text-center">Discount</div> -->
+                        <div class="col-span-2 text-right">Total</div>
+                        <!-- <div class="col-span-1 text-center">VAT</div> -->
+                    </div>
+                </div>
+
+                <!-- Table Body -->
+                <div class="flex-1 overflow-y-auto">
+                    <div id="cart-items" class="min-h-full">
+                        <!-- Cart items will be added here -->
+                    </div>
+                </div>
+
+                <!-- Empty Cart State -->
+                <div id="empty-cart" class="flex-1 flex items-center justify-center text-gray-400">
+                    <div class="text-center">
+                        <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+                        <p class="text-lg">No Items</p>
+                        <p class="text-sm">Search and add products to get started</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Sales Information -->
+        <div class="w-96 bg-gray-800 border-l border-gray-600 p-4">
+            <!-- Sales Information Header -->
+            <div class="text-center mb-6">
+                <h2 class="text-white text-lg font-bold mb-2">Sales Information</h2>
+                <div class="bg-green-600 text-white text-3xl font-bold py-4 rounded">
+                    <span id="main-total">0.00</span>
+                </div>
+            </div>
+
+            <!-- Recent Sales -->
+            <div class="mb-6">
+                <h3 class="text-gray-300 text-sm font-semibold mb-3">Recent Sales</h3>
+                <div class="space-y-2" id="recent-sales">
+                    <!-- Recent sales will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Current Item Details -->
+            <div id="item-details" class="hidden">
+                <h3 class="text-gray-300 text-sm font-semibold mb-3">Item Details</h3>
+                <div class="bg-gray-700 rounded p-4 text-sm">
+                    <div class="text-white font-bold mb-2" id="item-name">Item Name</div>
+                    <div class="space-y-1 text-gray-300">
+                        <div class="flex justify-between">
+                            <span>Price:</span>
+                            <span id="item-price">0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Quantity:</span>
+                            <span id="item-quantity">0</span>
+                        </div>
+                        <!-- <div class="flex justify-between">
+                            <span>Discount:</span>
+                            <span id="item-discount">--</span>
+                        </div> -->
+                        <div class="flex justify-between font-bold text-white border-t border-gray-600 pt-1">
+                            <span>Total:</span>
+                            <span id="item-total">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Summary -->
+            <div class="mt-6 bg-gray-700 rounded p-4">
+                <h3 class="text-gray-300 text-sm font-semibold mb-3">SALES SUB TOTALS</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between text-gray-300">
+                        <span>Amount Due:</span>
+                        <span id="amount-due">0.00</span>
+                    </div>
+                    <div class="flex justify-between text-gray-300">
+                        <span>Total Quantity:</span>
+                        <span id="total-quantity">0</span>
+                    </div>
+                    <!-- <div class="flex justify-between text-gray-300">
+                        <span>Total Discounts:</span>
+                        <span id="total-discounts">0.00</span>
+                    </div> -->
+                    <div class="flex justify-between text-white font-bold border-t border-gray-600 pt-2">
+                        <span>Total Amount Due:</span>
+                        <span id="final-total">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-6 space-y-2">
+                <button id="checkout-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded transition-colors">
+                    <i class="fas fa-credit-card mr-2"></i>
+                    Complete Sale
+                </button>
+                <button id="clear-cart-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded transition-colors">
+                    <i class="fas fa-trash mr-2"></i>
+                    Remove All
+                </button>
+            </div>
+
+            <!-- Keyboard Shortcuts -->
+            <div class="mt-4 text-xs text-gray-400">
+                <div class="font-semibold mb-1">Shortcuts:</div>
+                <div>Ctrl+S: Search Products</div>
+                <div>Ctrl+C: Complete Sale</div>
+                <div>Delete: Remove Item</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+   <!-- Success Modal -->
+    <div id="success-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="relative bg-gray-700 rounded-lg w-full max-w-md shadow-2xl border border-gray-600">
+            <!-- Modal Header -->
+            <div class="bg-gray-800 px-6 py-4 border-b border-gray-600 rounded-t-lg">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-green-600 rounded flex items-center justify-center">
+                        <i class="fas fa-check text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white text-lg font-bold">Sale Completed</h3>
+                        <p class="text-gray-300 text-sm">Transaction processed successfully</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Content -->
+            <div class="p-6 bg-gray-700 text-center">
+                <div class="text-3xl font-bold text-green-400 mb-2" id="sale-total">₱0.00</div>
+                <p class="text-gray-300">Sale completed successfully</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="../js/auth.js" data-protect="cashier"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/cashierComponentLoaderUtils.js"></script>
+    <script type="module" src="js/POS/mainPOS.js"></script>
+</body>
+</html>

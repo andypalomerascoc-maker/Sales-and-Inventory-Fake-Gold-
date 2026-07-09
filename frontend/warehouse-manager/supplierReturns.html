@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Returns - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-orange': {
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c'
+                        },
+                        'admin-blue': {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-red-600 to-red-700 bg-clip-text text-transparent">
+                                Purchase Returns
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Manage product returns to suppliers</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Total Returns Card -->
+                    <div class="bg-white/70 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Returns</p>
+                                <p id="total-returns-count" class="text-3xl font-bold text-gray-900 mt-2">0</p>
+                                <p class="text-sm text-gray-500 mt-1">All time</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-red-100 to-red-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-undo text-red-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- This Month Returns -->
+                    <div class="bg-white/70 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">This Month</p>
+                                <p id="monthly-returns-count" class="text-3xl font-bold text-blue-600 mt-2">0</p>
+                                <p id="monthly-percentage" class="text-sm text-blue-500 mt-1">0%</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Returns -->
+                    <!-- <div class="bg-white/70 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Pending Returns</p>
+                                <p id="pending-returns-count" class="text-3xl font-bold text-amber-600 mt-2">0</p>
+                                <p class="text-sm text-amber-500 mt-1">Awaiting approval</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-amber-100 to-amber-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-clock text-amber-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Total Value Returned -->
+                    <div class="bg-white/70 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Value Returned</p>
+                                <p id="total-return-value" class="text-3xl font-bold text-green-600 mt-2">₱0</p>
+                                <p class="text-sm text-green-500 mt-1">This month</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-coins text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="bg-white/70 backdrop-blur-lg rounded-2xl p-6 mb-8 shadow-xl border border-white/20">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                        <div class="flex items-center gap-4">
+                            <button id="new-return-btn" class="bg-gradient-to-br from-red-500 to-red-600 text-white px-6 py-3 rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-300 flex items-center gap-3 shadow-lg">
+                                <i class="fas fa-plus text-lg"></i>
+                                <span class="font-medium">New Return</span>
+                            </button>
+                            <button id="print-all-returns" class="bg-gradient-to-br from-purple-500 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 flex items-center gap-3 shadow-lg">
+                                <i class="fas fa-print text-lg"></i>
+                                <span class="font-medium">Print All</span>
+                            </button>
+                            <button id="export-returns" class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-xl hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300 flex items-center gap-3 shadow-lg">
+                                <i class="fas fa-download text-lg"></i>
+                                <span class="font-medium">Export</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                            <div class="relative">
+                                <input type="text" id="search-returns" placeholder="Search returns..." class="pl-12 pr-6 py-3 bg-white/50 border border-white/30 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-300 w-full backdrop-blur-sm">
+                                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            <select id="supplier-filter" class="px-4 py-3 bg-white/50 border border-white/30 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-300 backdrop-blur-sm">
+                                <option value="">All Suppliers</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Returns Table -->
+                <div class="bg-white/70 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20">
+                    <div class="relative overflow-x-auto">
+                        <table id="returns-table" class="w-full">
+                            <thead class="bg-gradient-to-r from-red-50 to-pink-50">
+                                <tr>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Return ID</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Supplier</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Original Receipt</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Items</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Total Amount</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Return Date</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <!-- Table content will be dynamically generated -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Container -->
+                    <div id="pagination-container" class="px-6 py-4">
+                        <!-- Pagination will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- View Return Modal -->
+    <div id="view-return-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-red-50 to-red-100 px-8 py-6 border-b border-red-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-red-900">Return Details</h2>
+                        <p class="text-red-700 mt-1">View detailed information about this purchase return</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button id="print-return-btn" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center space-x-2 shadow-lg">
+                            <i class="fas fa-print"></i>
+                            <span>Print</span>
+                        </button>
+                        <button id="close-return-modal-btn" class="bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-105">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Content -->
+            <div id="return-modal-content" class="overflow-y-auto max-h-[calc(90vh-120px)]">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Return Modal (Two-Step Process) -->
+    <div id="purchase-return-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="relative bg-white/95 backdrop-blur-xl rounded-3xl w-full max-w-7xl max-h-[95vh] overflow-hidden shadow-2xl border border-white/20">
+            <!-- Modal Header -->
+            <div class="relative bg-gradient-to-r from-red-500 via-red-600 to-pink-600 px-8 py-6">
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="7" cy="7" r="7"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-30"></div>
+                
+                <div class="relative flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-undo text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-1">Purchase Return</h3>
+                            <p class="text-red-100 text-sm">Return products to supplier from original receipt</p>
+                        </div>
+                    </div>
+                    <button class="return-modal-close w-10 h-10 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-xl flex items-center justify-center text-white hover:text-white transition-all duration-200 hover:scale-105">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Step Indicator -->
+                <div class="relative mt-6">
+                    <div class="flex items-center justify-center space-x-4">
+                        <div class="return-step-indicator flex items-center" data-step="1">
+                            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-sm">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <span class="ml-2 text-white/80 font-medium">Find Receipt</span>
+                        </div>
+                        <div class="w-8 h-0.5 bg-white/30"></div>
+                        <div class="return-step-indicator flex items-center" data-step="2">
+                            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-sm">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <span class="ml-2 text-white/80 font-medium">Select Products</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Content -->
+            <div class="overflow-y-auto max-h-[450px] bg-slate-50/50">
+                <!-- Step 1: Find Receipt -->
+                <div id="return-step-1" class="step-content p-8">
+                    <div class="text-center mb-8">
+                        <h4 class="text-2xl font-bold text-gray-900 mb-2">Find Supplier Receipt</h4>
+                        <p class="text-gray-600">Search for the original receipt to create a return</p>
+                    </div>
+                    
+                    <!-- Search Form -->
+                    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg p-8 mb-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                    <i class="fas fa-receipt text-red-500 mr-2"></i>
+                                    Receipt Number
+                                </label>
+                                <input type="text" id="receipt-search" placeholder="Enter receipt number..." class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-300">
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-center mt-6">
+                            <button id="search-receipts-btn" class="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 hover:scale-105 flex items-center space-x-2">
+                                <i class="fas fa-search"></i>
+                                <span>Search Receipts</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Results -->
+                    <div id="receipt-results" class="max-w-6xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden hidden">
+                        <div class="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b">
+                            <h5 class="text-lg font-bold text-gray-900">Search Results</h5>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Receipt #</th>
+                                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Supplier</th>
+                                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Date</th>
+                                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Total Amount</th>
+                                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Available for Return</th>
+                                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="receipt-results-body" class="divide-y divide-gray-100">
+                                    <!-- Results will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Select Products to Return -->
+                <div id="return-step-2" class="step-content p-8 hidden">
+                    <div class="mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 class="text-2xl font-bold text-gray-900 mb-2">Select Products to Return</h4>
+                                <p class="text-gray-600">Choose quantities and provide return reasons</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Receipt Info Banner -->
+                        <div class="bg-gradient-to-r from-red-50 to-pink-50 rounded-xl p-4 mb-6 border border-red-200">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-info-circle text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-red-800">Returning Products From:</p>
+                                    <p class="text-sm text-red-600">
+                                        <i class="fas fa-receipt mr-1"></i>
+                                        <span id="selected-receipt-number">Receipt #</span>
+                                        <i class="fas fa-truck ml-3 mr-1"></i>
+                                        <span id="selected-supplier-name">Supplier</span>
+                                        <i class="fas fa-calendar ml-3 mr-1"></i>
+                                        <span id="selected-receipt-date">Date</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table id="return-products-table" class="w-full">
+                                <thead class="bg-gradient-to-r from-red-50 to-pink-50">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Product</th>
+                                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 uppercase tracking-wider">Original Qty</th>
+                                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 uppercase tracking-wider">Already Returned</th>
+                                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 uppercase tracking-wider">Available</th>
+                                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 uppercase tracking-wider bg-yellow-100">Return Qty</th>
+                                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Reason</th>
+                                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 uppercase tracking-wider">Unit Cost</th>
+                                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 uppercase tracking-wider">Return Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="return-products-body" class="divide-y divide-gray-100">
+                                    <!-- Products will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Return Summary -->
+                    <div id="return-summary" class="mt-8 bg-white rounded-2xl p-6 shadow-lg">
+                        <h5 class="text-lg font-bold text-gray-900 mb-4">Return Summary</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-boxes text-red-600"></i>
+                                </div>
+                                <p class="text-2xl font-bold text-gray-900" id="return-total-items">0</p>
+                                <p class="text-sm text-gray-600">Items to Return</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-sort-numeric-up text-blue-600"></i>
+                                </div>
+                                <p class="text-2xl font-bold text-blue-600" id="return-total-quantity">0</p>
+                                <p class="text-sm text-gray-600">Total Quantity</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-coins text-green-600"></i>
+                                </div>
+                                <p class="text-2xl font-bold text-green-600" id="return-total-value">₱0</p>
+                                <p class="text-sm text-gray-600">Total Return Value</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Actions -->
+            <div class="px-8 py-6 bg-white border-t border-gray-200 relative">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <button id="return-prev-step-btn" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition-all duration-200 hidden">
+                            <i class="fas fa-chevron-left mr-2"></i>Previous
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <button class="return-modal-close px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl transition-all duration-200">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </button>
+                        <button id="return-next-step-btn" class="px-8 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-xl shadow-lg transition-all duration-300 opacity-50 hidden" disabled>
+                            Next<i class="fas fa-chevron-right ml-2"></i>
+                        </button>
+                        <button id="create-return-btn" class="px-8 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold rounded-xl shadow-lg transition-all duration-300 hidden">
+                            <i class="fas fa-save mr-2"></i>Create Return
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading Overlay -->
+            <div id="return-modal-loading" class="hidden absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-10">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-red-400 to-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse">
+                        <i class="fas fa-spinner animate-spin text-white text-xl"></i>
+                    </div>
+                    <p class="text-slate-600 font-semibold">Processing return...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script type="module" src="../js/auth.js" data-protect="warehouse_manager"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/purchaseReturns/mainPurchaseReturns.js"></script>
+</body>
+</html>

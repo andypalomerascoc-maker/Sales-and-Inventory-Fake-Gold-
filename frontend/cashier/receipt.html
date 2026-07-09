@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt - POS System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <style>
+        @media print {
+            body { 
+                margin: 0 !important; 
+                padding: 0 !important;
+                background: white !important;
+            }
+            .no-print { 
+                display: none !important; 
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .receipt-layout {
+                display: block !important;
+                width: 100% !important;
+            }
+            .controls-panel {
+                display: none !important;
+            }
+        }
+        body {
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body class="bg-gray-800 min-h-screen text-white text-xs leading-relaxed">
+    <!-- Loading State -->
+    <div id="loading-state" class="flex items-center justify-center min-h-screen">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+            <p class="text-gray-300 text-lg font-semibold">Loading Receipt...</p>
+        </div>
+    </div>
+
+    <!-- Receipt Container -->
+    <div id="receipt-container" class="hidden p-6 mb-10">
+        <div class="receipt-layout grid grid-cols-3 grid-rows-1 gap-8 max-w-full mx-[30px]">
+            <!-- Controls Panel (Left Side) -->
+            <div class="controls-panel no-print col-span-2 bg-gray-700 rounded-lg p-6 border border-gray-600 h-fit">
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-white mb-2 flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-600 rounded flex items-center justify-center">
+                            <i class="fas fa-receipt text-white"></i>
+                        </div>
+                        Receipt Actions
+                    </h2>
+                    <p class="text-gray-300 text-sm">Manage your receipt and continue with operations</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <button id="print-btn" class="w-full bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg text-base font-bold transition-colors flex items-center justify-center gap-3">
+                        <i class="fas fa-print text-lg"></i>
+                        Print Receipt
+                    </button>
+                    
+                    <button id="new-sale-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg text-base font-bold transition-colors flex items-center justify-center gap-3">
+                        <i class="fas fa-plus text-lg"></i>
+                        New Sale
+                    </button>
+                    
+                    <a href="./pos.html" class="w-full bg-gray-600 hover:bg-gray-500 text-white px-8 py-4 rounded-lg text-base font-bold transition-colors flex items-center justify-center gap-3">
+                        <i class="fas fa-arrow-left text-lg"></i>
+                        Back to POS
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Receipt (Right Side) -->
+            <div class="print-container col-start-3 max-w-sm h-full bg-gray-700 p-2">
+                <div class="bg-white text-black p-6 border border-gray-300 shadow-lg">
+                        <!-- Receipt Header -->
+                        <div class="text-center border-b-2 border-black pb-4 mb-5">
+                            <h1 class="text-lg font-bold uppercase mb-2" id="store-name">Store Name</h1>
+                            <div class="text-xs text-gray-600 mb-1" id="store-address"></div>
+                            <div class="text-xs text-gray-600">Sales Receipt</div>
+                        </div>
+                        
+                        <!-- Receipt Information -->
+                        <div class="mb-5 pb-4 border-b border-dashed border-gray-600">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">Receipt #:</span>
+                                <span id="receipt-number">N/A</span>
+                            </div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">Sale Code:</span>
+                                <span id="sale-code"></span>
+                            </div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">Date:</span>
+                                <span id="sale-date"></span>
+                            </div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">Cashier:</span>
+                                <span id="cashier-name">N/A</span>
+                            </div>
+                            <div class="flex justify-between text-xs" id="counter-info" style="display: none;">
+                                <span class="font-bold">Counter:</span>
+                                <span id="counter-name"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Items Section -->
+                        <div class="mb-5">
+                            <div class="font-bold border-b border-black pb-1 mb-3 text-xs">ITEMS PURCHASED</div>
+                            <div id="items-container">
+                                <!-- Items will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Totals Section -->
+                        <div class="border-t-2 border-black pt-3 mt-5">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Total Items:</span>
+                                <span id="total-items">0</span>
+                            </div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Subtotal:</span>
+                                <span id="subtotal">₱0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs mb-1" id="tax-row" style="display: none;">
+                                <span>Tax:</span>
+                                <span id="tax-amount">₱0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs mb-1" id="discount-row" style="display: none;">
+                                <span>Discount:</span>
+                                <span id="discount-amount">-₱0.00</span>
+                            </div>
+                            <div class="flex justify-between font-bold text-sm border-t border-black border-b-2 border-black py-2 my-3">
+                                <span>TOTAL:</span>
+                                <span id="final-total">₱0.00</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Footer -->
+                        <div class="text-center mt-6 pt-4 border-t border-dashed border-gray-600 text-xs text-gray-600">
+                            <div class="font-bold text-xs text-black mb-3">THANK YOU FOR YOUR PURCHASE!</div>
+                            <div class="mb-2">Please keep this receipt for your records</div>
+                            <div id="generated-date"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state" class="hidden flex items-center justify-center min-h-screen">
+        <div class="text-center">
+            <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-exclamation-triangle text-white text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Error Loading Receipt</h3>
+            <p class="text-gray-300 mb-4" id="error-message">Unable to load receipt data</p>
+            <button id="retry-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded mr-2 transition-colors">
+                <i class="fas fa-redo mr-2"></i>
+                Retry
+            </button>
+            <a href="./pos.html" class="bg-gray-600 hover:bg-gray-500 text-white px-6 py-3 rounded transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to POS
+            </a>
+        </div>
+    </div>
+
+    <script type="module" src="../js/auth.js" data-protect="cashier"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/cashierComponentLoaderUtils.js"></script>
+    <script type="module" src="js/receipt/mainReceipt.js"></script>
+</body>
+</html>

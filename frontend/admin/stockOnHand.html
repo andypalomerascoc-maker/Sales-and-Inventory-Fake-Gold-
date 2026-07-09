@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock on Hand - Inventory Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-blue': {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 min-h-screen">
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                                Stock on Hand
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Monitor current stock levels across all locations and category.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Products Card -->
+                    <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl shadow-black/10 border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Products</p>
+                                <p id="total-products-count" class="text-3xl font-bold text-gray-900 mt-2">0</p>
+                                <p class="text-sm text-gray-500 mt-1">All items</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-boxes text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In Stock Card -->
+                    <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl shadow-black/10 border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">In Stock</p>
+                                <p id="in-stock-count" class="text-3xl font-bold text-green-600 mt-2">0</p>
+                                <p id="in-stock-percentage" class="text-sm text-green-500 mt-1">0%</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Card -->
+                    <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl shadow-black/10 border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Low Stock</p>
+                                <p id="low-stock-count" class="text-3xl font-bold text-yellow-600 mt-2">0</p>
+                                <p id="low-stock-percentage" class="text-sm text-yellow-500 mt-1">0%</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Out of Stock Card -->
+                    <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl shadow-black/10 border border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Out of Stock</p>
+                                <p id="out-of-stock-count" class="text-3xl font-bold text-red-600 mt-2">0</p>
+                                <p id="out-of-stock-percentage" class="text-sm text-red-500 mt-1">0%</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-red-100 to-red-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Action Bar with Section Filter -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 mb-8 shadow-xl shadow-black/10 border border-white/20">
+                    <!-- Filters Section -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                            <i class="fas fa-filter text-blue-600"></i>
+                            Filters
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Location Filter -->
+                            <div class="space-y-2">
+                                <label for="location-filter" class="block text-sm font-medium text-gray-700">Location</label>
+                                <select id="location-filter" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                                    <option value="">All Locations</option>
+                                    <!-- Options will be populated by JavaScript -->
+                                </select>
+                            </div>
+                            
+                            <!-- Category Filter -->
+                            <div class="space-y-2">
+                                <label for="category-filter" class="block text-sm font-medium text-gray-700">Category</label>
+                                <select id="category-filter" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" disabled>
+                                    <option value="">All Category</option>
+                                    <!-- Options will be populated by JavaScript based on selected location -->
+                                </select>
+                            </div>
+                            
+                            <!-- Stock Level Filter -->
+                            <div class="space-y-2">
+                                <label for="stock-filter" class="block text-sm font-medium text-gray-700">Stock Level</label>
+                                <select id="stock-filter" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                                    <option value="">All Levels</option>
+                                    <option value="in-stock">In Stock</option>
+                                    <option value="low-stock">Low Stock</option>
+                                    <option value="out-of-stock">Out of Stock</option>
+                                </select>
+                            </div>
+
+                            <!-- Clear Filters Button -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-transparent">Actions</label>
+                                <button id="clear-filters-btn" class="w-full px-4 py-2.5 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center gap-2">
+                                    <i class="fas fa-times text-sm"></i>
+                                    <span>Clear Filters</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="border-t border-gray-200 my-6"></div>
+
+                    <!-- Actions Section -->
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <!-- Left Side - Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button id="print-all-btn" class="px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-xl font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                                <i class="fas fa-print text-lg"></i>
+                                <span>Print Report</span>
+                            </button>
+                            <button id="export-stock-btn" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-xl font-semibold shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                                <i class="fas fa-download text-lg"></i>
+                                <span>Export CSV</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Right Side - Search -->
+                        <div class="w-full lg:w-auto lg:min-w-[300px]">
+                            <div class="relative">
+                                <input type="text" id="search-stock" placeholder="Search products, brands, categories..." class="w-full pl-12 pr-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 placeholder-gray-400">
+                                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <!-- Search clear button when there's text -->
+                                <button id="clear-search" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200 hidden">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Filters Display -->
+                    <div id="active-filters" class="mt-4 flex flex-wrap items-center gap-2 hidden">
+                        <span class="text-sm font-medium text-gray-600">Active filters:</span>
+                        <div id="filter-tags" class="flex flex-wrap gap-2">
+                            <!-- Filter tags will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Table -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl shadow-black/10 border border-white/20">
+                    <!-- Mobile responsive table container -->
+                    <div class="relative overflow-x-auto">
+                        <table id="stock-table" class="w-full">
+                            <thead class="bg-gradient-to-r from-blue-50 to-indigo-50">
+                                <tr>
+                                    <th class="px-4 lg:px-8 py-2 lg:py-3 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Product</th>
+                                    <th class="px-4 lg:px-8 py-2 lg:py-3 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Location</th>
+                                    <th class="px-4 lg:px-8 py-2 lg:py-3 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Current Stock</th>
+                                    <!-- <th class="px-4 lg:px-8 py-2 lg:py-3 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Stock Levels</th> -->
+                                    <th class="px-4 lg:px-8 py-2 lg:py-3 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                                    <th class="px-4 lg:px-8 py-2 lg:py-3 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <!-- Table content will be dynamically generated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Container -->
+                    <div id="pagination-container">
+                        <!-- Pagination will be dynamically generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Print Modal -->
+    <div id="print-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-print text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Stock Report</h3>
+                            <p class="text-purple-100 text-sm" id="print-subtitle">All locations stock report</p>
+                        </div>
+                    </div>
+                    <button class="close-print-modal w-8 h-8 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center text-white transition-colors duration-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Modal Content -->
+            <div class="overflow-y-auto max-h-[calc(90vh-120px)]">
+                <div id="print-content" class="p-6">
+                    <!-- Print content will be generated here -->
+                </div>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="border-t border-gray-200 px-6 py-4 bg-gray-50 flex justify-end gap-3">
+                <button class="close-print-modal px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-all duration-200">
+                    Close
+                </button>
+                <button id="print-report-btn" class="px-6 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2">
+                    <i class="fas fa-print"></i>
+                    Print Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script type="module" src="../js/auth.js" data-protect="admin"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/stock/mainStock.js"></script>
+</body>
+</html>

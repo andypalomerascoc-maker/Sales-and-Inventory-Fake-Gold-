@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Store Transfer - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module" src="js/loadComponents.js" defer></script>
+    <link rel="stylesheet" href="styles/stock_in.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-green': {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100 min-h-screen">
+    <!-- Header -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-4 lg:p-8 max-w-7xl mx-auto">
+                <!-- Enhanced Page Header -->
+                <div class="mb-8">
+                    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+                        <div class="space-y-4">
+                            <!-- Title Section -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-green-500/25">
+                                    <i class="fas fa-store text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <h1 class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-green-600 via-green-700 to-emerald-600 bg-clip-text text-transparent">
+                                        Store Transfer Request
+                                    </h1>
+                                    <p class="text-slate-600 text-lg font-medium mt-1">Request stock transfer from warehouse to store</p>
+                                </div>
+                            </div>  
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex items-center gap-3">
+                            <a href="../storeTransfer.html" class="px-6 py-3 bg-white hover:bg-gray-50 text-slate-700 font-semibold rounded-xl border-2 border-gray-200 hover:border-gray-300 transition-all duration-200 hover:shadow-md flex items-center gap-2">
+                                <i class="fas fa-arrow-left text-sm"></i>
+                                <span>Back to List</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Store Transfer Form -->
+                <form id="store-transfer-form" class="space-y-8">
+                    <!-- Transfer Information Section -->
+                    <div class="bg-white/95 backdrop-blur-sm rounded-3xl border border-white/50 shadow-xl shadow-gray-200/50 p-8 hover:shadow-2xl hover:shadow-gray-200/60 transition-all duration-500">
+                        <!-- Section Header -->
+                        <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-6 mb-8 border border-green-100/50">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg">
+                                    <i class="fas fa-exchange-alt text-white text-lg"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-2xl font-bold text-slate-800">Transfer Information</h2>
+                                    <p class="text-slate-600 mt-1">Store transfer details and location information</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            
+                            <div class="space-y-2">
+                                <label class="block text-sm font-bold text-slate-700">
+                                    Destination Store
+                                </label>
+                                <div class="relative">
+                                    <input type="text" name="store_display" readonly
+                                        class="w-full px-4 py-4 bg-gray-100 border-2 border-gray-200 rounded-xl text-slate-700 cursor-not-allowed"
+                                        placeholder="Loading store...">
+                                    <input type="hidden" name="store_id" value="">
+                                    <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                                        <i class="fas fa-store text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-sm font-bold text-slate-700">
+                                    Source Warehouse <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select name="from_warehouse_id" required
+                                        class="w-full px-4 py-4 bg-white border-2 border-slate-200 rounded-xl focus:ring-4 focus:ring-green-500/20 focus:border-green-500 transition-all duration-200 text-slate-700 appearance-none">
+                                        <option value="">Select source warehouse...</option>
+                                    </select>
+                                    <div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                        <i class="fas fa-chevron-down text-slate-400"></i>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Choose which warehouse to transfer stock from</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-sm font-bold text-slate-700">
+                                    Requested Date <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="date" name="requested_date" required 
+                                        class="w-full px-4 py-4 bg-white border-2 border-slate-200 rounded-xl focus:ring-4 focus:ring-green-500/20 focus:border-green-500 transition-all duration-200 text-slate-700">
+                                    <div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                        <i class="fas fa-calendar text-slate-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                    <!-- Items Section -->
+                    <div class="bg-white/95 backdrop-blur-sm rounded-3xl border border-white/50 shadow-xl shadow-gray-200/50 p-8 hover:shadow-2xl hover:shadow-gray-200/60 transition-all duration-500">
+                        <!-- Section Header -->
+                        <div class="bg-gradient-to-r from-emerald-50 to-green-50 rounded-2xl p-6 mb-8 border border-emerald-100/50">
+                            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+                                        <i class="fas fa-boxes text-white text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-2xl font-bold text-slate-800">Transfer Items</h2>
+                                        <p class="text-slate-600 mt-1">Add products and quantities to transfer to store</p>
+                                    </div>
+                                </div>
+                                <button type="button" id="add-item-btn" class="add-item-btn px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold rounded-xl shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                                    <i class="fas fa-plus text-sm"></i>
+                                    <span>Add Item</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Enhanced Table Container -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-100 overflow-hidden shadow-lg">
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gradient-to-r from-slate-50 to-gray-50 border-b-2 border-slate-100">
+                                        <tr>
+                                            <th class="text-left text-sm font-bold text-slate-700 py-5 px-6 uppercase tracking-wider">Product</th>
+                                            <th class="text-left text-sm font-bold text-slate-700 py-5 px-4 uppercase tracking-wider">Available Stock</th>
+                                            <th class="text-left text-sm font-bold text-slate-700 py-5 px-4 uppercase tracking-wider">Quantity to Transfer</th>
+                                            <th class="text-center text-sm font-bold text-slate-700 py-5 px-4 uppercase tracking-wider">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="items-table-body">
+                                        <!-- Items will be added dynamically -->
+                                    </tbody>
+                                </table>
+                                
+                                <!-- Enhanced Empty State -->
+                                <div id="no-items-message" class="py-20 px-6">
+                                    <div class="text-center">
+                                        <div class="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-200 rounded-3xl flex items-center justify-center mx-auto mb-6 border-2 border-slate-200">
+                                            <i class="fas fa-shopping-cart text-3xl text-slate-400"></i>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-slate-600 mb-2">No items added yet</h3>
+                                        <p class="text-slate-500 mb-6">Select a source warehouse and start adding products for transfer</p>
+                                        <div class="flex justify-center">
+                                            <button type="button" id="add-item-btn" class="add-item-btn px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                                                <i class="fas fa-plus text-sm"></i>
+                                                <span>Add First Item</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Items Summary -->
+                            <div id="items-summary" class="hidden bg-gradient-to-r from-green-50 to-emerald-50 border-t-2 border-green-100 p-6">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="text-center p-4 bg-white rounded-xl border border-green-100 shadow-sm">
+                                        <div class="text-3xl font-bold text-slate-800" id="total-items">0</div>
+                                        <div class="text-sm font-medium text-slate-600 mt-1">Total Items</div>
+                                    </div>
+                                    <div class="text-center p-4 bg-white rounded-xl border border-green-100 shadow-sm">
+                                        <div class="text-3xl font-bold text-slate-800" id="total-quantity">0</div>
+                                        <div class="text-sm font-medium text-slate-600 mt-1">Total Quantity</div>
+                                    </div>
+                                    <div class="text-center p-4 bg-white rounded-xl border border-green-100 shadow-sm">
+                                        <div class="text-3xl font-bold text-green-700"><span id="unique-products">0</span></div>
+                                        <div class="text-sm font-medium text-slate-600 mt-1">Unique Products</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Enhanced Form Actions -->
+                    <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-white/50 shadow-lg p-6">
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                            <!-- Required Fields Notice -->
+                            <div class="flex items-center gap-2 text-slate-600">
+                                <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                                <span class="text-sm font-medium">Required fields are marked with an asterisk (*)</span>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="flex items-center gap-4">
+                                <a href="storeTransfers.html" class="px-8 py-4 bg-white hover:bg-gray-50 text-slate-700 font-bold rounded-xl border-2 border-gray-200 hover:border-gray-300 transition-all duration-200 hover:shadow-lg flex items-center gap-2">
+                                    <i class="fas fa-times"></i>
+                                    <span>Cancel</span>
+                                </a>
+                                <button type="submit" class="px-10 py-4 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold rounded-xl shadow-xl shadow-green-500/30 hover:shadow-green-500/50 transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span>Send Request</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Enhanced Loading Overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-white/90 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-green-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-green-500/40">
+                <i class="fas fa-spinner animate-spin text-white text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-700 mb-2">Processing Store Transfer</h3>
+            <p class="text-slate-500">Please wait while we create your store transfer request...</p>
+            <div class="mt-4 w-48 h-2 bg-gray-200 rounded-full mx-auto overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-green-500 to-green-600 rounded-full animate-pulse"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script type="module" src="../js/componentLoaderUtils.js"></script>
+    <script type="module" src="./js/transfer/storeTransferForm.js"></script>
+</body>
+</html>

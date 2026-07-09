@@ -1,0 +1,67 @@
+.sidebar-nav::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Firefox Scrollbar */
+.sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) rgba(255, 255, 255, 0.1);
+}
+
+/* Mobile-specific sidebar styles */
+@media (max-width: 1023px) {
+    #sidebar {
+        z-index: 50 !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        width: 280px !important;
+        max-width: 85vw !important;
+    }
+    
+    #sidebar-overlay {
+        z-index: 40 !important;
+    }
+    
+    /* Ensure header stays below sidebar on mobile */
+    header {
+        z-index: 30 !important;
+    }
+    
+    /* Prevent body scroll when sidebar is open */
+    body.sidebar-open {
+        overflow: hidden !important;
+    }
+}
+
+/* Enhanced close button styling for mobile */
+#sidebar-close {
+    transition: all 0.3s ease;
+}
+
+#sidebar-close:hover {
+    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Smooth transitions for mobile sidebar */
+@media (max-width: 1023px) {
+    #sidebar {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+}

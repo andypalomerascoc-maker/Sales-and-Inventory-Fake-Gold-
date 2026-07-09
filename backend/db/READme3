@@ -1,0 +1,72 @@
+CREATE TABLE cash_counts (
+    cash_id CHAR(36) PRIMARY KEY,
+    shift_id CHAR(36) NOT NULL,
+    counted_by CHAR(36) NOT NULL,
+    count_type ENUM('OPENING','MID','CLOSING') NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (shift_id) REFERENCES cashier_shifts(shift_id),
+    FOREIGN KEY (counted_by) REFERENCES users(user_id)
+);
+
+CREATE TABLE cash_denominations (
+    denomination_id CHAR(36) PRIMARY KEY,
+    cash_id CHAR(36) NOT NULL,
+    denomination_value DECIMAL(10,2) NOT NULL,  -- e.g. 1000.00, 500.00, 200.00, 100.00
+    quantity INT NOT NULL,                      -- how many of that denomination
+    total_amount AS (denomination_value * quantity) STORED, -- computed column (optional)
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (cash_id) REFERENCES cash_counts(cash_id) ON DELETE CASCADE
+);
+
+
+
+CREATE TABLE rate_limits (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    identifier VARCHAR(255) NOT NULL,
+    identifier_type ENUM('ip', 'email', 'ip_email', 'user_id', 'custom') NOT NULL DEFAULT 'ip',
+    action_type VARCHAR(50) NOT NULL DEFAULT 'login',
+    attempts INT NOT NULL DEFAULT 0,
+    last_attempt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    lockout_until TIMESTAMP NULL,
+    first_attempt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    INDEX idx_identifier_type_action (identifier, identifier_type, action_type),
+    INDEX idx_lockout_until (lockout_until),
+    INDEX idx_last_attempt (last_attempt),
+    INDEX idx_action_type (action_type)
+);
+
+-- Rate limiting configuration table
+CREATE TABLE rate_limit_configs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    action_type VARCHAR(50) NOT NULL UNIQUE,
+    max_attempts INT NOT NULL DEFAULT 5,
+    window_duration INT NOT NULL DEFAULT 300, -- 5 minutes in seconds
+    lockout_duration INT NOT NULL DEFAULT 300, -- 15 minutes in seconds
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    INDEX idx_action_type (action_type)
+);
+
+-- Rate limiting log for audit trail
+CREATE TABLE rate_limit_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    identifier VARCHAR(255) NOT NULL,
+    identifier_type ENUM('ip', 'email', 'ip_email', 'user_id', 'custom') NOT NULL,
+    action_type VARCHAR(50) NOT NULL,
+    event_type ENUM('attempt', 'success', 'lockout', 'unlock') NOT NULL,
+    ip_address VARCHAR(45),
+    user_agent TEXT,
+    additional_data JSON,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    INDEX idx_identifier_action (identifier, action_type),
+    INDEX idx_event_type (event_type),
+    INDEX idx_created_at (created_at),
+    INDEX idx_ip_address (ip_address)
+);

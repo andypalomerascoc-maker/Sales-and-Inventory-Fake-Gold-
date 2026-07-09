@@ -1,0 +1,162 @@
+INSERT INTO categories (category_id, category_name, description, is_active, created_at, updated_at) VALUES
+(UUID(), 'Beauty Products', 'Cosmetics, skincare, hair care', 1, NOW(), NOW()),
+(UUID(), 'Beverages', 'Soft drinks, juice, water, energy drinks', 1, NOW(), NOW()),
+(UUID(), 'Canned Goods', 'Canned meat, sardines, corned beef, vegetables', 1, NOW(), NOW()),
+(UUID(), 'Dairy Products', 'Milk, cheese, butter, yogurt', 1, NOW(), NOW()),
+(UUID(), 'Snacks', 'Chips, biscuits, chocolates, candies', 1, NOW(), NOW()),
+(UUID(), 'Condiments & Sauces', 'Soy sauce, vinegar, ketchup, spices', 1, NOW(), NOW()),
+(UUID(), 'Frozen Food', 'Hotdogs, nuggets, frozen meals, ice cream', 1, NOW(), NOW()),
+(UUID(), 'Personal Care', 'Soap, shampoo, toothpaste, deodorant', 1, NOW(), NOW()),
+(UUID(), 'Rice & Grains', 'Rice, pasta, noodles, oats', 1, NOW(), NOW()),
+(UUID(), 'Bakery', 'Bread, pastries, cakes', 1, NOW(), NOW()),
+(UUID(), 'Coffee & Tea', 'Coffee, tea, creamer, powdered drinks', 1, NOW(), NOW()),
+(UUID(), 'Fresh Produce', 'Fruits and vegetables', 1, NOW(), NOW()),
+(UUID(), 'Meat & Poultry', 'Pork, beef, chicken', 1, NOW(), NOW()),
+(UUID(), 'Seafood', 'Fish, shrimp, crabs, shellfish', 1, NOW(), NOW()),
+(UUID(), 'Cooking Essentials', 'Oil, flour, sugar, salt', 1, NOW(), NOW()),
+(UUID(), 'Breakfast & Cereals', 'Cereal, spreads, pancake mix', 1, NOW(), NOW()),
+(UUID(), 'Baby Products', 'Diapers, baby food, wipes', 1, NOW(), NOW()),
+(UUID(), 'Household & Cleaning Supplies', 'Detergents, dishwashing liquid, disinfectants', 1, NOW(), NOW()),
+(UUID(), 'Health & Wellness', 'Vitamins, supplements, OTC medicine', 1, NOW(), NOW()),
+(UUID(), 'Pet Care', 'Pet food, pet shampoo', 1, NOW(), NOW()),
+(UUID(), 'Alcoholic Beverages', 'Beer, wine, liquor', 1, NOW(), NOW());
+
+INSERT INTO brands (brand_id, brand_name, is_active, created_at, updated_at) VALUES
+-- ================================================
+-- Existing brands (from your old data)
+-- ================================================
+(UUID(), 'San Miguel', 1, NOW(), NOW()),
+(UUID(), 'Universal Robina Corporation (URC)', 1, NOW(), NOW()),
+(UUID(), 'Nestlé', 1, NOW(), NOW()),
+(UUID(), 'Alaska', 1, NOW(), NOW()),
+(UUID(), 'Pure Foods', 1, NOW(), NOW()),
+(UUID(), 'Lucky Me!', 1, NOW(), NOW()),
+(UUID(), 'Bear Brand', 1, NOW(), NOW()),
+(UUID(), 'Milo', 1, NOW(), NOW()),
+(UUID(), 'Nissin', 1, NOW(), NOW()),
+(UUID(), 'Rebisco', 1, NOW(), NOW()),
+(UUID(), 'Oishi', 1, NOW(), NOW()),
+(UUID(), 'Century Tuna', 1, NOW(), NOW()),
+(UUID(), 'Silver Swan', 1, NOW(), NOW()),
+(UUID(), 'Datu Puti', 1, NOW(), NOW()),
+(UUID(), 'Palmolive', 1, NOW(), NOW()),
+(UUID(), 'Colgate', 1, NOW(), NOW()),
+(UUID(), 'Selecta', 1, NOW(), NOW()),
+(UUID(), 'Magnolia', 1, NOW(), NOW()),
+(UUID(), 'Mighty', 1, NOW(), NOW()),
+
+-- ================================================
+-- New brands (grouped by grocery categories)
+-- ================================================
+
+-- Beverages
+(UUID(), 'Coca-Cola', 1, NOW(), NOW()),
+(UUID(), 'Pepsi', 1, NOW(), NOW()),
+(UUID(), 'Sprite', 1, NOW(), NOW()),
+(UUID(), 'Gatorade', 1, NOW(), NOW()),
+(UUID(), 'Summit', 1, NOW(), NOW()),
+(UUID(), 'Absolute', 1, NOW(), NOW()),
+
+-- Canned Goods
+(UUID(), '555 Sardines', 1, NOW(), NOW()),
+(UUID(), 'Ligo', 1, NOW(), NOW()),
+(UUID(), 'Mega Sardines', 1, NOW(), NOW()),
+(UUID(), 'Hunt’s', 1, NOW(), NOW()),
+
+-- Dairy Products
+(UUID(), 'Dutch Mill', 1, NOW(), NOW()),
+(UUID(), 'Birch Tree', 1, NOW(), NOW()),
+(UUID(), 'Cowhead', 1, NOW(), NOW()),
+(UUID(), 'Angel', 1, NOW(), NOW()),
+
+-- Snacks
+(UUID(), 'Jack n Jill', 1, NOW(), NOW()),
+(UUID(), 'Piattos', 1, NOW(), NOW()),
+(UUID(), 'Nova', 1, NOW(), NOW()),
+(UUID(), 'Chippy', 1, NOW(), NOW()),
+
+-- Condiments
+(UUID(), 'UFC', 1, NOW(), NOW()),
+(UUID(), 'Mang Tomas', 1, NOW(), NOW()),
+(UUID(), 'Knorr', 1, NOW(), NOW()),
+(UUID(), 'Ajinomoto', 1, NOW(), NOW()),
+
+-- Frozen Food
+(UUID(), 'Tender Juicy Hotdog', 1, NOW(), NOW()),
+(UUID(), 'Bounty Fresh', 1, NOW(), NOW()),
+(UUID(), 'Pampanga’s Best', 1, NOW(), NOW()),
+
+-- Personal Care
+(UUID(), 'Sunsilk', 1, NOW(), NOW()),
+(UUID(), 'Cream Silk', 1, NOW(), NOW()),
+(UUID(), 'Safeguard', 1, NOW(), NOW()),
+(UUID(), 'Dove', 1, NOW(), NOW()),
+
+-- Bakery
+(UUID(), 'Gardenia', 1, NOW(), NOW()),
+(UUID(), 'Monde', 1, NOW(), NOW()),
+(UUID(), 'Julie’s Bakeshop', 1, NOW(), NOW()),
+
+-- Coffee & Tea
+(UUID(), 'Kopiko', 1, NOW(), NOW()),
+(UUID(), 'Great Taste', 1, NOW(), NOW()),
+(UUID(), 'Nescafé', 1, NOW(), NOW()),
+(UUID(), 'Lipton', 1, NOW(), NOW()),
+
+-- Rice & Grains
+(UUID(), 'Royal', 1, NOW(), NOW()),
+(UUID(), 'Doña Maria', 1, NOW(), NOW()),
+(UUID(), 'Jasmine', 1, NOW(), NOW()),
+(UUID(), 'Golden Grains', 1, NOW(), NOW()),
+
+-- Beauty Products
+(UUID(), 'Pond’s', 1, NOW(), NOW()),
+(UUID(), 'Olay', 1, NOW(), NOW()),
+(UUID(), 'Maybelline', 1, NOW(), NOW()),
+(UUID(), 'Ever Bilena', 1, NOW(), NOW()),
+
+-- Household Cleaning
+(UUID(), 'Surf', 1, NOW(), NOW()),
+(UUID(), 'Tide', 1, NOW(), NOW()),
+(UUID(), 'Downy', 1, NOW(), NOW()),
+(UUID(), 'Mr. Clean', 1, NOW(), NOW()),
+
+-- Pet Care
+(UUID(), 'Whiskas', 1, NOW(), NOW()),
+(UUID(), 'Pedigree', 1, NOW(), NOW()),
+(UUID(), 'Friskies', 1, NOW(), NOW()),
+
+-- Baby Products
+(UUID(), 'Johnson’s Baby', 1, NOW(), NOW()),
+(UUID(), 'Huggies', 1, NOW(), NOW()),
+(UUID(), 'Pampers', 1, NOW(), NOW()),
+(UUID(), 'EQ Diapers', 1, NOW(), NOW());
+
+
+INSERT INTO units (unit_id, unit_name, is_active, created_at, updated_at) VALUES
+-- Existing Units (your old data)
+(UUID(), 'piece', 1, NOW(), NOW()),
+(UUID(), 'pack', 1, NOW(), NOW()),
+(UUID(), 'bottle', 1, NOW(), NOW()),
+(UUID(), 'can', 1, NOW(), NOW()),
+(UUID(), 'sachet', 1, NOW(), NOW()),
+(UUID(), 'box', 1, NOW(), NOW()),
+(UUID(), 'jar', 1, NOW(), NOW()),
+(UUID(), 'tube', 1, NOW(), NOW()),
+(UUID(), 'bag', 1, NOW(), NOW()),
+(UUID(), 'kg', 1, NOW(), NOW()),
+(UUID(), 'bar', 1, NOW(), NOW()),
+
+-- New Common Grocery Units
+(UUID(), 'liter', 1, NOW(), NOW()),
+(UUID(), 'ml', 1, NOW(), NOW()),
+(UUID(), 'g', 1, NOW(), NOW()),
+(UUID(), 'dozen', 1, NOW(), NOW()),
+(UUID(), 'tray', 1, NOW(), NOW()),
+(UUID(), 'roll', 1, NOW(), NOW()),
+(UUID(), 'pouch', 1, NOW(), NOW()),
+(UUID(), 'gallon', 1, NOW(), NOW()),
+(UUID(), 'set', 1, NOW(), NOW()),
+(UUID(), 'bundle', 1, NOW(), NOW());
+
+

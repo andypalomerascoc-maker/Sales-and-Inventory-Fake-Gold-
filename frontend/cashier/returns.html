@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Returns - CODE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-800 min-h-screen font-mono">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-gray-700 rounded-lg p-8 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
+            <p class="text-gray-300 text-lg font-semibold">Loading Returns Data...</p>
+        </div>
+    </div>
+
+    <div id="header-container"></div>
+
+    <!-- Main Layout -->
+    <div class="flex min-h-screen">
+        <!-- Main Content -->
+        <main class="flex-1 bg-gray-700 p-4 overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-8 h-8 bg-red-600 rounded flex items-center justify-center">
+                        <i class="fas fa-undo text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white text-xl font-bold">SALES RETURNS</h1>
+                        <p class="text-gray-300 text-sm">Management System</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="process-return-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition-colors flex items-center gap-2">
+                        <i class="fas fa-plus text-sm"></i>
+                        <span>Process Return</span>
+                    </button>
+                    <button id="export-returns" class="bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded transition-colors flex items-center gap-2">
+                        <i class="fas fa-download text-sm"></i>
+                        <span>Export</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <!-- Total Returns Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">TOTAL RETURNS</p>
+                            <p id="total-returns-count" class="text-white text-2xl font-bold">0</p>
+                            <p class="text-gray-400 text-xs">All transactions</p>
+                        </div>
+                        <div class="w-10 h-10 bg-red-600 rounded flex items-center justify-center">
+                            <i class="fas fa-undo text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Returns Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">TODAY'S RETURNS</p>
+                            <p id="today-returns-count" class="text-blue-400 text-2xl font-bold">0</p>
+                            <p id="today-returns-amount" class="text-blue-300 text-xs">₱0.00</p>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center">
+                            <i class="fas fa-calendar-day text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Returns Value Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">TOTAL RETURNS VALUE</p>
+                            <p id="total-returns-value" class="text-orange-400 text-2xl font-bold">₱0.00</p>
+                            <p class="text-gray-400 text-xs">All time</p>
+                        </div>
+                        <div class="w-10 h-10 bg-orange-600 rounded flex items-center justify-center">
+                            <i class="fas fa-peso-sign text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Average Return Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">AVERAGE RETURN</p>
+                            <p id="average-return-amount" class="text-purple-400 text-2xl font-bold">₱0.00</p>
+                            <p class="text-gray-400 text-xs">Per transaction</p>
+                        </div>
+                        <div class="w-10 h-10 bg-purple-600 rounded flex items-center justify-center">
+                            <i class="fas fa-chart-bar text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="bg-gray-600 rounded p-4 mb-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
+                <div class="flex gap-4 flex-1">
+                    <div class="relative flex-1">
+                        <input type="text" id="search-returns" placeholder="Search returns..." 
+                               class="w-full bg-gray-700 border border-gray-500 text-white placeholder-gray-400 px-4 py-2 pl-10 rounded focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <input type="date" id="date-filter" 
+                           class="bg-gray-700 border border-gray-500 text-white px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                </div>
+            </div>
+
+            <!-- Returns Table -->
+            <div class="bg-gray-600 rounded overflow-hidden flex-1 flex flex-col">
+                <!-- Table Header -->
+                <div class="bg-gray-700 px-4 py-3">
+                    <div class="grid grid-cols-12 gap-4 text-gray-300 text-sm font-semibold">
+                        <div class="col-span-3">Return Details</div>
+                        <div class="col-span-2">Original Sale</div>
+                        <div class="col-span-1 text-center">Items</div>
+                        <div class="col-span-2 text-right">Return Value</div>
+                        <div class="col-span-2">Processed By</div>
+                        <div class="col-span-2 text-center">Actions</div>
+                    </div>
+                </div>
+
+                <!-- Table Body -->
+                <div class="flex-1 overflow-y-auto">
+                    <table id="returns-table" class="w-full">
+                        <tbody>
+                            <!-- Returns will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div id="pagination-container" class="mt-4">
+                <!-- Pagination will be loaded here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Success/Error Notification -->
+    <div id="notification" class="hidden fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg">
+        <div class="flex items-center gap-3">
+            <i id="notification-icon" class="text-xl"></i>
+            <span id="notification-message" class="text-white font-medium"></span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="../js/auth.js" data-protect="cashier"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/cashierComponentLoaderUtils.js"></script>
+    <script type="module" src="js/returns/mainReturns.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-green': {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-white z-50 flex items-center justify-center transition-opacity duration-300">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+            <p class="text-gray-600 text-lg">Loading Dashboard...</p>
+        </div>
+    </div>
+    
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                                Dashboard
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Welcome back! Here's your business overview.</p>
+                        </div>
+                        <div class="hidden lg:flex items-center space-x-4">
+                            <div class="text-right">
+                                <p class="text-sm text-gray-500">Current Time</p>
+                                <p class="text-lg font-semibold text-gray-800" id="current-time"></p>
+                            </div>
+                            <button id="refresh-btn" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-all duration-200 hover:scale-105 shadow-lg">
+                                <i class="fas fa-sync-alt mr-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="stats-container">
+                    <!-- Loading skeletons will be replaced with real data -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Quick Actions -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Sales Analytics Chart -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-semibold text-gray-800">Sales Analytics</h2>
+                            <div class="flex space-x-2">
+                                <button class="chart-period-btn active px-3 py-1 text-xs font-medium rounded-lg bg-emerald-100 text-emerald-800" data-period="7">
+                                    7D
+                                </button>
+                                <button class="chart-period-btn px-3 py-1 text-xs font-medium rounded-lg text-gray-600 hover:bg-gray-100" data-period="30">
+                                    30D
+                                </button>
+                                <button class="chart-period-btn px-3 py-1 text-xs font-medium rounded-lg text-gray-600 hover:bg-gray-100" data-period="90">
+                                    90D
+                                </button>
+                            </div>
+                        </div>
+                        <div class="relative h-80">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-6">Quick Actions</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <a href="users.html" class="group p-6 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-2xl hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300 flex flex-col items-center shadow-lg hover:shadow-xl hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-all duration-300 group-hover:scale-110">
+                                    <i class="fas fa-user-plus text-xl"></i>
+                                </div>
+                                <span class="font-medium">Add User</span>
+                            </a>
+                            
+                            <a href="products.html" class="group p-6 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 flex flex-col items-center shadow-lg hover:shadow-xl hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-all duration-300 group-hover:scale-110">
+                                    <i class="fas fa-box text-xl"></i>
+                                </div>
+                                <span class="font-medium">Add Product</span>
+                            </a>
+                            
+                            <a href="stockOnHand.html" class="group p-6 bg-gradient-to-br from-amber-500 to-amber-600 text-white rounded-2xl hover:from-amber-600 hover:to-amber-700 transition-all duration-300 flex flex-col items-center shadow-lg hover:shadow-xl hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-all duration-300 group-hover:scale-110">
+                                    <i class="fas fa-boxes text-xl"></i>
+                                </div>
+                                <span class="font-medium">View Stock</span>
+                            </a>
+                            
+                            <a href="#" class="group p-6 bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-2xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 flex flex-col items-center shadow-lg hover:shadow-xl hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 group-hover:bg-white/30 transition-all duration-300 group-hover:scale-110">
+                                    <i class="fas fa-cog text-xl"></i>
+                                </div>
+                                <span class="font-medium">Settings</span>
+                            </a>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script type="module" src="../js/auth.js" data-protect="admin"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/dashboard/mainDashboard.js"></script>
+</body>
+</html> 

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Adjustments - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/warehouseAdjustment.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-orange': {
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c'
+                        },
+                        'admin-blue': {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-admin-orange-600 to-admin-orange-700 bg-clip-text text-transparent">
+                                Stock Adjustments
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Manage inventory adjustments for stock levels</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Adjustments Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Adjustments</p>
+                                <p id="total-adjustments-count" class="text-3xl font-bold text-gray-900 mt-2">0</p>
+                                <p class="text-sm text-gray-500 mt-1">All adjustments</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-orange-100 to-orange-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-balance-scale text-orange-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Additions Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Stock Additions</p>
+                                <p id="additions-count" class="text-3xl font-bold text-green-600 mt-2">0</p>
+                                <p id="additions-percentage" class="text-sm text-green-500 mt-1">0%</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-plus-circle text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Deductions Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Stock Deductions</p>
+                                <p id="deductions-count" class="text-3xl font-bold text-red-600 mt-2">0</p>
+                                <p id="deductions-percentage" class="text-sm text-red-500 mt-1">0%</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-red-100 to-red-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-minus-circle text-red-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Value Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Adjustment Value</p>
+                                <p id="total-adjustment-value" class="text-3xl font-bold text-admin-blue-600 mt-2">₱0</p>
+                                <p class="text-sm text-admin-blue-500 mt-1">This month</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-coins text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="glass-card rounded-2xl p-6 mb-8">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                        <div class="flex items-center gap-4">
+                            <button id="new-adjustment-btn" class="bg-gradient-to-br from-admin-orange-500 to-admin-orange-600 text-white px-6 py-3 rounded-xl hover:from-admin-orange-600 hover:to-admin-orange-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-plus text-lg"></i>
+                                <span class="font-medium">New Adjustment</span>
+                            </button>
+                            <button id="print-all-adjustments" class="bg-gradient-to-br from-purple-500 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-print text-lg"></i>
+                                <span class="font-medium">Print All</span>
+                            </button>
+                            <button id="export-adjustments" class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-xl hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-download text-lg"></i>
+                                <span class="font-medium">Export</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                            <div class="relative">
+                                <input type="text" id="search-adjustments" placeholder="Search adjustments..." class="pl-12 pr-6 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-admin-orange-500 focus:border-admin-orange-500 transition-all duration-300 w-full">
+                                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            <select id="type-filter" class="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-admin-orange-500 focus:border-admin-orange-500 transition-all duration-300">
+                                <option value="">All Types</option>
+                                <option value="add">Stock Additions</option>
+                                <option value="deduct">Stock Deductions</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Adjustments Table -->
+                <div class="glass-card rounded-2xl">
+                    <!-- Mobile responsive table container -->
+                    <div class="relative overflow-x-auto overflow-y-hidden shadow-md sm:rounded-lg">
+                        <table id="adjustments-table" class="w-full">
+                            <thead class="bg-gradient-to-r from-orange-50 to-red-50">
+                                <tr>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Warehouse</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Type</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Items</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Total Value</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Date</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <!-- Table content will be dynamically generated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Container -->
+                    <div id="pagination-container" class="px-6 py-4">
+                        <!-- Pagination will be dynamically generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="view-adjustment-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-orange-50 to-orange-100 px-8 py-6 border-b border-orange-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-orange-900">Adjustment Details</h2>
+                        <p class="text-orange-700 mt-1">View detailed information about this stock adjustment</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button id="print-adjustment-btn" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center space-x-2 shadow-lg shadow-green-500/25">
+                            <i class="fas fa-print"></i>
+                            <span>Print</span>
+                        </button>
+                        <button id="close-modal-btn" class="bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-105">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Content -->
+            <div id="modal-content" class="overflow-y-auto max-h-[calc(90vh-120px)]">
+                <!-- Content will be loaded here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+       <script type="module" src="../js/auth.js" data-protect="warehouse_manager"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/stockAdjustment/mainStockAdjustment.js"></script>
+</body>
+</html>

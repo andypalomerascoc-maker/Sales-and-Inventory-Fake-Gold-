@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Receive Management - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/inventory.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-green': {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                                Stock Receive Management
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Manage incoming stock receipts and inventory.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Receipts Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Receipts</p>
+                                <p id="total-receipts-count" class="text-3xl font-bold text-gray-900 mt-2">0</p>
+                                <p class="text-sm text-gray-500 mt-1">All stock receipts</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-boxes text-emerald-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Receipts Card -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Today's Receipts</p>
+                                <p id="today-receipts-count" class="text-3xl font-bold text-blue-600 mt-2">0</p>
+                                <p id="today-percentage" class="text-sm text-blue-500 mt-1">0% of total</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-calendar-day text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- This Month -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">This Month</p>
+                                <p id="month-receipts-count" class="text-3xl font-bold text-purple-600 mt-2">0</p>
+                                <p id="month-percentage" class="text-sm text-purple-500 mt-1">0% of total</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-calendar-alt text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Value -->
+                    <div class="glass-card rounded-2xl p-6 modern-shadow counter-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Total Value</p>
+                                <p id="total-value-amount" class="text-3xl font-bold text-green-600 mt-2">₱0</p>
+                                <p class="text-sm text-green-500 mt-1">All receipts</p>
+                            </div>
+                            <div class="h-12 w-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-peso-sign text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="glass-card rounded-2xl p-6 mb-8 modern-shadow">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                        <div class="flex items-center gap-4">
+                            <button id="print-all-receipts" class="modern-btn bg-gradient-to-br from-indigo-500 to-indigo-600 text-white px-6 py-3 rounded-xl hover:from-indigo-600 hover:to-indigo-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-print text-lg"></i>
+                                <span class="font-medium">Print All</span>
+                            </button>
+                            <button id="export-receipts" class="modern-btn bg-gradient-to-br from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-download text-lg"></i>
+                                <span class="font-medium">Export</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="relative">
+                                <input type="date" id="filter-date" class="modern-search pl-12 pr-6 py-3 rounded-xl focus:outline-none">
+                                <i class="fas fa-calendar-alt absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            <div class="relative">
+                                <input type="text" id="search-receipts" placeholder="Search receipts..." class="modern-search pl-12 pr-6 py-3 rounded-xl w-full sm:w-80 focus:outline-none">
+                                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Receipts Table -->
+                <div class="glass-card rounded-2xl modern-shadow">
+                    <div class="relative overflow-x-auto overflow-y-hidden">
+                        <table id="receipts-table" class="w-full">
+                            <thead class="bg-gradient-to-r from-emerald-50 to-teal-50">
+                                <tr>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Receipt #</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Supplier</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Total Amount</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Location</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Receive Date</th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <!-- Table content will be dynamically generated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Container -->
+                    <div id="pagination-container">
+                        <!-- Pagination will be dynamically generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- View Receipt Modal -->
+    <div id="view-receipt-modal" class="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 px-8 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold">Stock Receipt Details</h2>
+                        <p class="text-emerald-100 mt-1">Complete receipt information</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button id="print-receipt-btn" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2">
+                            <i class="fas fa-print"></i>
+                            <span class="font-medium">Print</span>
+                        </button>
+                        <button id="close-modal-btn" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white p-2 rounded-xl transition-all duration-200">
+                            <i class="fas fa-times text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="overflow-y-auto max-h-[calc(90vh-140px)]" id="modal-content">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Preview Modal -->
+    <div id="print-preview-modal" class="fixed inset-0 bg-black bg-opacity-80 z-60 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[95vh] overflow-hidden">
+            <!-- Print Modal Header -->
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-gray-900">Print Preview</h3>
+                    <div class="flex items-center space-x-3">
+                        <button id="confirm-print-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition-all duration-200 flex items-center space-x-2">
+                            <i class="fas fa-print"></i>
+                            <span>Print</span>
+                        </button>
+                        <button id="close-print-modal-btn" class="bg-gray-500 hover:bg-gray-600 text-white p-2 rounded-lg transition-all duration-200">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Print Content -->
+            <div class="overflow-y-auto max-h-[calc(95vh-80px)] p-6" id="print-content">
+                <!-- Print content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+     <script type="module" src="../js/auth.js" data-protect="warehouse_manager"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/stockReceive/mainStockReceive.js"></script>
+</body>
+</html>

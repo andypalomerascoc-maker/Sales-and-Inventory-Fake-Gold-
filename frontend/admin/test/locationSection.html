@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sections Management - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+     <link rel="stylesheet" href="styles/categories.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-blue': {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                                Sections Management
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Manage location sections and organize your inventory spaces by category.</p>
+                        </div>
+                        <div class="hidden lg:flex items-center space-x-4">
+                            <div class="text-right">
+                                <p class="text-sm text-gray-500">Total Sections</p>
+                                <p class="text-2xl font-bold text-blue-600" id="section-count">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="glass-card rounded-2xl p-6 mb-8 modern-shadow">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                        <div class="flex items-center gap-4">
+                            <button id="add-section-btn" class="modern-btn bg-gradient-to-br from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-plus text-lg"></i>
+                                <span class="font-medium">Add New Section</span>
+                            </button>
+                            <button class="modern-btn bg-gradient-to-br from-purple-500 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 flex items-center gap-3 modern-shadow-lg">
+                                <i class="fas fa-download text-lg"></i>
+                                <span class="font-medium">Export</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <input id="search-sections" type="text" placeholder="Search sections, locations, or categories..." class="modern-search pl-12 pr-6 py-3 rounded-xl w-full sm:w-96 focus:outline-none">
+                            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sections Table -->
+                <div class="glass-card rounded-2xl modern-shadow">
+                    <!-- Mobile responsive table container -->
+                    <div class="relative overflow-x-auto overflow-y-hidden">
+                        <table id="sections-table" class="w-full">
+                            <thead class="bg-gradient-to-r from-blue-50 to-indigo-50">
+                                <tr>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-map-marker-alt text-blue-500"></i>
+                                            Section
+                                        </div>
+                                    </th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-building text-purple-500"></i>
+                                            Location
+                                        </div>
+                                    </th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-tags text-emerald-500"></i>
+                                            Category
+                                        </div>
+                                    </th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-info-circle text-indigo-500"></i>
+                                            Description
+                                        </div>
+                                    </th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-toggle-on text-green-500"></i>
+                                            Status
+                                        </div>
+                                    </th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-calendar text-gray-500"></i>
+                                            Created
+                                        </div>
+                                    </th>
+                                    <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-cog text-gray-500"></i>
+                                            Actions
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="sections-table-body" class="divide-y divide-gray-100">
+                                <!-- Table content will be dynamically generated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Container -->
+                    <div id="pagination" class="p-4">
+                        <!-- Pagination will be dynamically generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="../js/auth.js" data-protect="admin"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/section/mainSection.js"></script>
+</body>
+</html>

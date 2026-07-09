@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Management - CODE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-800 min-h-screen font-mono">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-gray-700 rounded-lg p-8 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+            <p class="text-gray-300 text-lg font-semibold">Loading Sales Data...</p>
+        </div>
+    </div>
+
+    <div id="header-container"></div>
+
+    <!-- Main Layout -->
+    <div class="flex min-h-screen">
+        <!-- Main Content -->
+        <main class="flex-1 bg-gray-700 p-4 overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-8 h-8 bg-green-600 rounded flex items-center justify-center">
+                        <i class="fas fa-chart-line text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white text-xl font-bold">SALES</h1>
+                        <p class="text-gray-300 text-sm">Management System</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="export-sales" class="bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded transition-colors flex items-center gap-2">
+                        <i class="fas fa-download text-sm"></i>
+                        <span>Export</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <!-- Total Sales Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">TOTAL SALES</p>
+                            <p id="total-sales-count" class="text-white text-2xl font-bold">0</p>
+                            <p class="text-gray-400 text-xs">All transactions</p>
+                        </div>
+                        <div class="w-10 h-10 bg-green-600 rounded flex items-center justify-center">
+                            <i class="fas fa-shopping-cart text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Sales Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">TODAY'S SALES</p>
+                            <p id="today-sales-count" class="text-green-400 text-2xl font-bold">0</p>
+                            <p id="today-sales-amount" class="text-green-300 text-xs">₱0.00</p>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center">
+                            <i class="fas fa-calendar-day text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Revenue Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">TOTAL REVENUE</p>
+                            <p id="total-revenue-amount" class="text-yellow-400 text-2xl font-bold">₱0.00</p>
+                            <p class="text-gray-400 text-xs">All time</p>
+                        </div>
+                        <div class="w-10 h-10 bg-yellow-600 rounded flex items-center justify-center">
+                            <i class="fas fa-peso-sign text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Average Sale Card -->
+                <div class="bg-gray-600 rounded p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm font-semibold">AVERAGE SALE</p>
+                            <p id="average-sale-amount" class="text-purple-400 text-2xl font-bold">₱0.00</p>
+                            <p class="text-gray-400 text-xs">Per transaction</p>
+                        </div>
+                        <div class="w-10 h-10 bg-purple-600 rounded flex items-center justify-center">
+                            <i class="fas fa-chart-bar text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="bg-gray-600 rounded p-4 mb-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
+                <div class="flex gap-4 flex-1">
+                    <div class="relative flex-1">
+                        <input type="text" id="search-sales" placeholder="Search sales..." 
+                               class="w-full bg-gray-700 border border-gray-500 text-white placeholder-gray-400 px-4 py-2 pl-10 rounded focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <input type="date" id="date-filter" 
+                           class="bg-gray-700 border border-gray-500 text-white px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                </div>
+            </div>
+
+            <!-- Sales Table -->
+            <div class="bg-gray-600 rounded overflow-hidden flex-1 flex flex-col">
+                <!-- Table Header -->
+                <div class="bg-gray-700 px-4 py-3">
+                    <div class="grid grid-cols-12 gap-4 text-gray-300 text-sm font-semibold">
+                        <div class="col-span-3">Sale Details</div>
+                        <div class="col-span-2">Store/Counter</div>
+                        <div class="col-span-1 text-center">Items</div>
+                        <div class="col-span-2 text-right">Total</div>
+                        <div class="col-span-2">Cashier</div>
+                        <div class="col-span-2 text-center">Actions</div>
+                    </div>
+                </div>
+
+                <!-- Table Body -->
+                <div class="flex-1 overflow-y-auto">
+                    <table id="sales-table" class="w-full">
+                        <tbody>
+                            <!-- Sales will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- Pagination -->
+            <div id="pagination-container" class="mt-4">
+                <!-- Pagination will be loaded here -->
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Sale Details Modal -->
+    <div id="sale-details-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-gray-700 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-gray-800 px-6 py-4 border-b border-gray-600">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-white text-lg font-bold">Sale Details</h3>
+                    <button id="close-sale-modal" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto max-h-96">
+                <div id="sale-details-content">
+                    <!-- Sale details will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="bg-gray-800 px-6 py-4 border-t border-gray-600 flex justify-end gap-3">
+                <button id="print-receipt" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                    <i class="fas fa-print mr-2"></i>Print Receipt
+                </button>
+                <button id="close-modal" class="bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Notification -->
+    <div id="notification" class="hidden fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg">
+        <div class="flex items-center gap-3">
+            <i id="notification-icon" class="text-xl"></i>
+            <span id="notification-message" class="text-white font-medium"></span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="../js/auth.js" data-protect="cashier"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/cashierComponentLoaderUtils.js"></script>
+    <script type="module" src="js/sales/mainSales.js"></script>
+</body>
+</html>

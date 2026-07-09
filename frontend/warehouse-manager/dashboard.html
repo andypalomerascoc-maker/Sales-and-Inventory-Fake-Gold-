@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Manager Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'admin-green': {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-orange-50 to-amber-100 min-h-screen">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-white z-50 flex items-center justify-center transition-opacity duration-300">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-orange-600 mx-auto mb-4"></div>
+            <p class="text-gray-600 text-lg">Loading Stock Dashboard...</p>
+        </div>
+    </div>
+    
+    <!-- Header will be loaded here -->
+    <div id="header-container"></div>
+    
+    <div class="flex">
+        <!-- Sidebar will be loaded here -->
+        <div id="sidebar-container"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 ml-0 lg:ml-64 transition-all duration-300">
+            <div class="p-6 lg:p-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                                Stock Manager Dashboard
+                            </h1>
+                            <p class="text-gray-600 mt-2 text-lg">Monitor and manage your inventory operations.</p>
+                        </div>
+                        <div class="hidden lg:flex items-center space-x-4">
+                            <div class="text-right">
+                                <p class="text-sm text-gray-500">Current Time</p>
+                                <p class="text-lg font-semibold text-gray-800" id="current-time"></p>
+                            </div>
+                            <button id="refresh-btn" class="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-all duration-200 hover:scale-105 shadow-lg">
+                                <i class="fas fa-sync-alt mr-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="stats-container">
+                    <!-- Loading skeletons -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                <div class="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                            </div>
+                            <div class="w-16 h-16 bg-gray-200 rounded-2xl animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Stock Movement Analytics -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-semibold text-gray-800">Stock Movement Trends</h2>
+                            <div class="flex space-x-2">
+                                <button class="chart-period-btn active px-3 py-1 text-xs font-medium rounded-lg bg-orange-100 text-orange-800" data-period="7">
+                                    7D
+                                </button>
+                                <button class="chart-period-btn px-3 py-1 text-xs font-medium rounded-lg text-gray-600 hover:bg-gray-100" data-period="30">
+                                    30D
+                                </button>
+                                <button class="chart-period-btn px-3 py-1 text-xs font-medium rounded-lg text-gray-600 hover:bg-gray-100" data-period="90">
+                                    90D
+                                </button>
+                            </div>
+                        </div>
+                        <div class="relative h-80">
+                            <canvas id="stockMovementChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Stock by Location -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-6">Stock Value by Location</h2>
+                        <div class="relative h-80">
+                            <canvas id="locationStockChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Tables Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Recent Stock Activities -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-semibold text-gray-800">Recent Stock Activities</h2>
+                            <a href="stockReceive.html" class="text-orange-600 hover:text-orange-700 font-medium text-sm transition-colors duration-200">
+                                View All <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                        <div id="recent-activities" class="space-y-4 max-h-80 overflow-y-auto">
+                            <!-- Loading skeleton -->
+                            <div class="flex items-center p-4 bg-gray-50 rounded-xl animate-pulse">
+                                <div class="w-10 h-10 bg-gray-200 rounded-lg mr-4"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+                                    <div class="h-3 bg-gray-200 rounded w-1/2"></div>
+                                </div>
+                                <div class="h-3 bg-gray-200 rounded w-16"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Critical Stock Alerts -->
+                    <div class="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-semibold text-gray-800">Critical Stock Alerts</h2>
+                            <span class="px-3 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full">
+                                High Priority
+                            </span>
+                        </div>
+                        <div id="critical-alerts" class="space-y-4 max-h-80 overflow-y-auto">
+                            <!-- Loading skeleton -->
+                            <div class="flex items-center justify-between p-4 bg-red-50 rounded-xl animate-pulse">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-10 h-10 bg-red-200 rounded-lg"></div>
+                                    <div class="space-y-2">
+                                        <div class="h-4 bg-red-200 rounded w-32"></div>
+                                        <div class="h-3 bg-red-200 rounded w-20"></div>
+                                    </div>
+                                </div>
+                                <div class="h-6 bg-red-200 rounded w-12"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script type="module" src="../js/auth.js" data-protect="warehouse_manager"></script>
+    <script src="../js/stockMonitorTrigger.js"></script>
+    <script src="../js/storeStockMonitoring.js"></script>
+    <script type="module" src="js/componentLoaderUtils.js"></script>
+    <script type="module" src="js/dashboard/mainStockDashboard.js"></script>
+</body>
+</html>
