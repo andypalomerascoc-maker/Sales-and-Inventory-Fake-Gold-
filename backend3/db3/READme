@@ -1,0 +1,37 @@
+CREATE TABLE supplier_brands (
+    supplier_brand_id CHAR(36) PRIMARY KEY,
+    supplier_id CHAR(36) NOT NULL,
+    brand_id CHAR(36) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id),
+    FOREIGN KEY (brand_id) REFERENCES brands(brand_id),
+    UNIQUE KEY (supplier_id, brand_id)
+);
+
+Looking at your current system, I understand you want to change from selecting individual products to selecting brands that a supplier provides. This is actually a more efficient workflow since suppliers typically carry entire brand lines rather than random individual products.
+Here's the recommended flow based on your database structure:
+Proposed Brand-Based Flow
+1. Brand Selection Phase
+
+User selects a supplier
+System shows all available brands (from brands table where is_active = 1)
+User selects which brands this supplier provides
+Show brand summary (e.g., "Nike - 15 products", "Adidas - 23 products")
+
+2. Product Review & Customization Phase
+
+For each selected brand, show all products in that brand
+Allow user to:
+
+Include/Exclude specific products (some suppliers might not carry every product in a brand)
+Set supplier-specific pricing (optional enhancement)
+Add notes per product (optional)
+
+
+
+3. Confirmation & Submit
+
+Show final summary of all products that will be associated
+Submit creates individual supplier_products records for each selected product
+
